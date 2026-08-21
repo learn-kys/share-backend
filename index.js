@@ -46,7 +46,7 @@ app.use(cors());
      return next();
  });
 
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '50mb' }));
 
 
 // Health check endpoint for Koyeb/Render/Railway
@@ -60,12 +60,12 @@ app.get('/health', (req, res) => {
 
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const FILE_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
-const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
+const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500 MB
 const SHARE_CODE_LENGTH = 4;
 const SHARE_CODE_SPACE = 10 ** SHARE_CODE_LENGTH;
 const SHARE_CODE_EXPIRY_MS = FILE_EXPIRY_MS;
 const MAX_SHARE_CODE_ATTEMPTS = 20;
-const MAX_TEXT_LENGTH = 10000;
+
 
 // Ensure uploads directory exists
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -326,11 +326,7 @@ app.post('/share-code/text', (req, res) => {
     if (!text.trim()) {
         return res.status(400).json({ error: 'text must not be empty.' });
     }
-    if (text.length > MAX_TEXT_LENGTH) {
-        return res.status(413).json({
-            error: `text exceeds the maximum length of ${MAX_TEXT_LENGTH} characters.`,
-        });
-    }
+
 
     const code = createShareCode({
         type: 'text',
